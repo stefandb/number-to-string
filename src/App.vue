@@ -1,9 +1,7 @@
 <script setup>
 import { ref, watch } from 'vue'
-import {singleNumbers, tens, exceptions, translateNumber}  from './translations'
-
-console.log(singleNumbers)
-const number = ref(1000)
+import {translateNumber}  from './translations'
+const number = ref(2100)
 const numberString = ref(translateNumber(number.value))
 
 watch(number, (newNumber) => {

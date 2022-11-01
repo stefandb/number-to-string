@@ -29,6 +29,12 @@ export const exceptions = {
     11: 'elf',
     12: 'twaalf',
     13: 'dertien',
+    14: 'viertien',
+    15: 'vijftien',
+    16: 'zestien',
+    17: 'zeventien',
+    18: 'achttien',
+    19: 'negentien',
 
     10: 'tien',
     20: 'twintig',
@@ -45,16 +51,18 @@ export const postFix = {
 export function translateNumber(number) {
     const formatted = number.toLocaleString('nl-NL', {}).split(".")
     let translatedString = ''
+    let combinedGroup = false
     formatted.forEach(function (item, index) {
-        if (index !== 0 && item === '000') {
+        if (index !== '0' && item === '000') {
             return
         }
         if (item.length === 3 && parseInt(item[0]) > 0) {
-            if (item[0] !== '1') {
+            if (item[0] !== '1' && !combinedGroup) {
                 translatedString += singleNumbers[item[0]]
             }
             translatedString += 'honderd'
         }
+        combinedGroup = false
 
         if (exceptions.hasOwnProperty(item.slice(-2))) {
             translatedString += exceptions[item.slice(-2)]
@@ -63,7 +71,6 @@ export function translateNumber(number) {
 
         let showLastNumber = true
         if (index !== formatted.length - 1) {
-            console.log('not last');
             if (item.slice(-1) === '1') {
                 showLastNumber = false
             }
@@ -71,37 +78,52 @@ export function translateNumber(number) {
         }
 
 
-        if ((item.slice(-1) !== '0' || item === '0') && showLastNumber) {
-            console.log('single', formatted[index + 1] !== undefined, item.slice(-1))
-            translatedString += singleNumbers[item.slice(-1)]
-        }
-        if (item.length > 1 && item.slice(-2, -1) !== '0') {
-            if (item.slice(-1) !== '0') {
-                translatedString += 'en'
-            }
-            if (exceptions.hasOwnProperty(item.slice(-2, -1) + '0')) {
-                translatedString += exceptions[item.slice(-2, -1) + '0']
-            } else if (item.slice(-2, -1) !== '0') {
-                translatedString += singleNumbers[item.slice(-2, -1)] + 'tig'
-            }
-        }
 
+
+        let postFixIndex = (formatted.length - 1) - index
         if (index === 0 && formatted.length > 1) {
-            translatedString += postFix[formatted.length - 1]
-        } else {
-            translatedString += postFix[(formatted.length - 1) - index]
+            postFixIndex = formatted.length - 1
         }
 
-        console.log(index, formatted.length - 1)
+        if ((item.length === 1 || item.slice(-2, -1) === '0') && formatted[index + 1] && formatted[index + 1][0] !== '0') {
+            combinedGroup = true
+            let combined = item.slice(-1) + formatted[index + 1][0]
+            translatedString += getString(combined, true)
+        } else {
+            translatedString += getString(item, showLastNumber)
+
+            translatedString += postFix[postFixIndex]
+        }
     });
 
     return translatedString
 }
 
+export function getString(item, showLastNumber) {
+    let translatedString = ''
 
+    if (exceptions.hasOwnProperty(item)) {
+        return exceptions[item]
+    }
 
-
-
+    console.log(item, 'DF')
+    if ((item.slice(-1) !== '0' || item === '0') && showLastNumber) {
+        console.log(item, 'B')
+        translatedString += singleNumbers[item.slice(-1)]
+    }
+    if (item.length > 1 && item.slice(-2, -1) !== '0') {
+        if (item.slice(-1) !== '0') {
+            translatedString += 'en'
+        }
+        console.log(item.slice(-2, -1), 'AA')
+        if (exceptions.hasOwnProperty(item.slice(-2, -1) + '0')) {
+            translatedString += exceptions[item.slice(-2, -1) + '0']
+        } else if (item.slice(-2, -1) !== '0') {
+            translatedString += singleNumbers[item.slice(-2, -1)] + 'tig'
+        }
+    }
+    return translatedString
+}
 
 const str = 'hello';
 
