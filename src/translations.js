@@ -45,14 +45,27 @@ export const exceptions = {
 export const postFix = {
     0: '',
     1: 'duizend',
-    2: 'miljoen'
+    2: 'miljoen',
+    3: 'miljard',
+    4: 'biljoen',
+    5: 'biljard',
+    6: 'triljoen',
+    7: 'triljard'
 }
 
 export function translateNumber(number) {
+    if (number === '') {
+        return ''
+    }
     const formatted = number.toLocaleString('nl-NL', {}).split(".")
     let translatedString = ''
     let combinedGroup = false
     formatted.forEach(function (item, index) {
+        let postFixIndex = (formatted.length - 1) - index
+        if (index === 0 && formatted.length > 1) {
+            postFixIndex = formatted.length - 1
+        }
+
         if (index !== '0' && item === '000') {
             return
         }
@@ -66,23 +79,14 @@ export function translateNumber(number) {
 
         if (exceptions.hasOwnProperty(item.slice(-2))) {
             translatedString += exceptions[item.slice(-2)]
+            translatedString += postFix[postFixIndex]
             return
         }
 
-        let showLastNumber = true
-        if (index !== formatted.length - 1) {
-            if (item.slice(-1) === '1') {
-                showLastNumber = false
-            }
-
-        }
-
-
-
-
-        let postFixIndex = (formatted.length - 1) - index
-        if (index === 0 && formatted.length > 1) {
-            postFixIndex = formatted.length - 1
+        let showLastNumber = false
+        console.log(index, formatted.length, formatted.length - 2)
+        if (formatted.length >= 3 && (index + 1) <= formatted.length - 2 || formatted.length == 1) {
+            showLastNumber = true
         }
 
         if ((item.length === 1 || item.slice(-2, -1) === '0') && formatted[index + 1] && formatted[index + 1][0] !== '0') {
@@ -91,7 +95,6 @@ export function translateNumber(number) {
             translatedString += getString(combined, true)
         } else {
             translatedString += getString(item, showLastNumber)
-
             translatedString += postFix[postFixIndex]
         }
     });
@@ -106,16 +109,13 @@ export function getString(item, showLastNumber) {
         return exceptions[item]
     }
 
-    console.log(item, 'DF')
     if ((item.slice(-1) !== '0' || item === '0') && showLastNumber) {
-        console.log(item, 'B')
         translatedString += singleNumbers[item.slice(-1)]
     }
     if (item.length > 1 && item.slice(-2, -1) !== '0') {
         if (item.slice(-1) !== '0') {
             translatedString += 'en'
         }
-        console.log(item.slice(-2, -1), 'AA')
         if (exceptions.hasOwnProperty(item.slice(-2, -1) + '0')) {
             translatedString += exceptions[item.slice(-2, -1) + '0']
         } else if (item.slice(-2, -1) !== '0') {
