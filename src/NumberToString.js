@@ -60,6 +60,12 @@ export function translateNumber(number) {
         return ''
     }
 
+    let negative = false
+    if (number < 0) {
+        negative = true
+        number = Math.abs(number)
+    }
+
     let translatedString = []
     const str = parseInt(number).toLocaleString('nl-NL', {}).split('.');
 
@@ -80,28 +86,13 @@ export function translateNumber(number) {
                 hundredText += format(parseInt(str[index + 1]) + hundredNumber)
                 str[index + 1] = str[index + 1].replace(/.$/, '0')
             } else if (hundredNumber > 1) {
-                console.log("AA");
                 hundredText += singleNumbers[hundredNumber]
             }
             hundredText += 'honderd'
         }
         translatedString.push(hundredText + format(last2, index !== 1) + (parseInt(item) > 0 ? postFix[index] : ''))
     })
-
-
-    // let combinedGroup = false
-    // console.log(formatted)
-    // formatted.forEach(function (item, index) {
-    //     if (item.length === 3 && parseInt(item[0]) > 0) {
-    //         if (item[0] !== '1' && !combinedGroup) {
-    //             translatedString += singleNumbers[item[0]]
-    //         }
-    //         translatedString += 'honderd'
-    //     }
-    //     translatedString += getString(item, true)
-    // });
-
-    return translatedString.reverse().join(' ')
+    return (negative ? 'min ' : '') + translatedString.reverse().join(' ')
 }
 
 export function format(item, showLastNumber = true) {
@@ -112,31 +103,6 @@ export function format(item, showLastNumber = true) {
     }
 
     if (item.slice(-1) !== '0' && showLastNumber) {
-        translatedString += singleNumbers[item.slice(-1)]
-    }
-    if (item.length > 1 && item.slice(-2, -1) !== '0') {
-        if (item.slice(-1) !== '0') {
-            translatedString += 'en'
-        }
-        if (exceptions.hasOwnProperty(item.slice(-2, -1) + '0')) {
-            translatedString += exceptions[item.slice(-2, -1) + '0']
-        } else if (item.slice(-2, -1) !== '0') {
-            translatedString += singleNumbers[item.slice(-2, -1)] + 'tig'
-        }
-    }
-    return translatedString
-}
-
-
-
-export function getString(item, showLastNumber) {
-    let translatedString = ''
-
-    if (exceptions.hasOwnProperty(item)) {
-        return exceptions[item]
-    }
-
-    if ((item.slice(-1) !== '0' || item === '0') && showLastNumber) {
         translatedString += singleNumbers[item.slice(-1)]
     }
     if (item.length > 1 && item.slice(-2, -1) !== '0') {
