@@ -69,7 +69,8 @@ export function translateNumber(number) {
     let translatedString = []
     const str = parseInt(number).toLocaleString('nl-NL', {}).split('.');
 
-    if (str === 0) {
+
+    if (str.length === 1 && str[0] === '0') {
         return singleNumbers[0]
     }
 
