@@ -91,7 +91,7 @@ export function translateNumber(number) {
             }
             hundredText += 'honderd'
         }
-        translatedString.push(hundredText + format(last2, index !== 1) + (parseInt(item) > 0 ? postFix[index] : ''))
+        translatedString.push(hundredText + format(last2) + (parseInt(item) > 0 ? postFix[index] : ''))
     })
     return (negative ? 'min ' : '') + translatedString.reverse().join(' ')
 }
